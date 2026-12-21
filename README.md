@@ -17,7 +17,7 @@ CTR is an interactive research application for exploring clinical trials and rel
 - PubMed API
 
 ## Viewing the App
-[Clinical Trial Researcher (CTR)](https://fstasz.shinyapps.io/ctr-research/)
+[Clinical Trial Researcher (CTR)](https://frankstaszak-ctr-research.share.connect.posit.cloud/)
 
 ## Version
 **1.0.0** — Initial functional baseline.
