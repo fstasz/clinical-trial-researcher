@@ -55,7 +55,8 @@ server <- function(input, output) {
       official_title <- data$protocolSection$identificationModule$officialTitle
       status <- data$protocolSection$statusModule$overallStatus
       org <- data$protocolSection$identificationModule$organization$fullName
-      phase <- data$protocolSection$designModule$phase
+      # Normalize trial phases into a single display string.
+      phase <- paste(data$protocolSection$designModule$phases, collapse = " / ")
       start_date <- data$protocolSection$statusModule$startDateStruct$date
       condition <- paste(data$protocolSection$conditionsModule$conditions, collapse = ", ")
       
