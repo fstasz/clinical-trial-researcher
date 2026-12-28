@@ -7,6 +7,7 @@ library(xml2)
 server <- function(input, output) {
   
   study_data <- reactiveVal(NULL)        # Holds raw JSON for download
+  study_nct_id <- reactiveVal(NULL)      # Holds retrieved study identifier
   trial_description <- reactiveVal(NULL) # Holds trial summary text
   
   observeEvent(input$fetch, {
@@ -18,8 +19,9 @@ server <- function(input, output) {
     # Validate the expected format: NCT followed by eight digits.
     if (!grepl("^NCT[0-9]{8}$", nct_id)) {
       
-      # Clear previously retrieved study data.
+      # Clear previously retrieved study data and identifier.
       study_data(NULL)
+      study_nct_id(NULL)
       
       # Display validation error.
       output$trial_ui <- renderUI({
@@ -42,9 +44,11 @@ server <- function(input, output) {
     res <- GET(url)
     if (status_code(res) == 200) {
       raw_json <- content(res, as = "text", encoding = "UTF-8")
-      study_data(raw_json)
-      
       data <- fromJSON(raw_json, flatten = TRUE)
+
+      # Store the retrieved study data and its identifier.
+      study_data(raw_json)
+      study_nct_id(data$protocolSection$identificationModule$nctId)
       
       # Parse core fields
       title <- data$protocolSection$identificationModule$briefTitle
@@ -149,7 +153,9 @@ server <- function(input, output) {
       })
       
     } else {
+      # Clear previously retrieved study data and identifier.
       study_data(NULL)
+      study_nct_id(NULL)
       output$trial_ui <- renderUI({
         tagList(
           h4("Error"),
@@ -177,10 +183,13 @@ server <- function(input, output) {
   
   output$download_json <- downloadHandler(
     filename = function() {
-      paste0(input$nct_id, "_study.json")
+      # Use the retrieved study identifier rather than current input.
+      nct_id <- req(study_nct_id())
+      paste0(nct_id, "_study.json")
     },
     content = function(file) {
-      writeLines(study_data(), file)
+      raw_json <- req(study_data())
+      writeLines(raw_json, file)
     }
   )
 }
