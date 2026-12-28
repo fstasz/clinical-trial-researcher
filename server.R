@@ -10,7 +10,33 @@ server <- function(input, output) {
   trial_description <- reactiveVal(NULL) # Holds trial summary text
   
   observeEvent(input$fetch, {
-    nct_id <- input$nct_id
+    
+    # Normalize input by removing surrounding whitespace
+    # and converting the NCT identifier to uppercase.
+    nct_id <- toupper(trimws(input$nct_id))
+    
+    # Validate the expected format: NCT followed by eight digits.
+    if (!grepl("^NCT[0-9]{8}$", nct_id)) {
+      
+      # Clear previously retrieved study data.
+      study_data(NULL)
+      
+      # Display validation error.
+      output$trial_ui <- renderUI({
+        tagList(
+          h4("Error"),
+          p("Invalid NCT ID or failed to retrieve trial data from ClinicalTrials.gov.")
+        )
+      })
+      
+      # Remove the download button to prevent exporting stale data.
+      output$download_button <- renderUI({ NULL })
+      
+      # Exit early to prevent an invalid HTTP request.
+      return(invisible(NULL))
+    }
+    
+    # Retrieve the study using the validated NCT identifier.
     url <- paste0("https://clinicaltrials.gov/api/v2/studies/", nct_id)
     
     res <- GET(url)
