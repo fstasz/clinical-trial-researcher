@@ -1,14 +1,12 @@
 library(shiny)
 library(httr)
 library(jsonlite)
-library(xml2)
 
 # Server
 server <- function(input, output) {
   
   study_data <- reactiveVal(NULL)        # Holds raw JSON for download
   study_nct_id <- reactiveVal(NULL)      # Holds retrieved study identifier
-  trial_description <- reactiveVal(NULL) # Holds trial summary text
   
   observeEvent(input$fetch, {
     
@@ -78,39 +76,10 @@ server <- function(input, output) {
         pubs <- summary_data$result[names(summary_data$result) != "uids"]
       }
       
-      # Step 1: Generate the text for summarization
-      # full_text <- paste(title, official_title, condition, sep = ". ")
-      
-      # Step 1: Generate richer context for summarization
-      brief_summary <- data$protocolSection$descriptionModule$briefSummary
-      eligibility_criteria <- data$protocolSection$eligibilityModule$eligibilityCriteria
-      
-      # Ensure any NULL values are converted to empty string
-      brief_summary <- ifelse(is.null(brief_summary), "", brief_summary)
-      eligibility_criteria <- ifelse(is.null(eligibility_criteria), "", eligibility_criteria)
-      
-      full_text <- paste(
-        title,
-        official_title,
-        condition,
-        substr(data$protocolSection$descriptionModule$briefSummary, 1, 500),
-        substr(data$protocolSection$eligibilityModule$eligibilityCriteria, 1, 500),
-        sep = ". "
-      )
-      
-      # Step 2: Call the summarizer with a progress indicator
-      # summary_text <- withProgress(message = "Summarizing trial...", {
-      #   summarize_text(full_text)
-      # })
+      # Render study details and related publications.
       output$trial_ui <- renderUI({
         tagList(
           h4("Trial Summary"),
-          # p(summary_text),
-          # tags$p(
-          #   "Summary generated using the BART (facebook/bart-large-cnn) model via ",
-          #   tags$a(href = "https://huggingface.co/facebook/bart-large-cnn", target = "_blank", "Hugging Face"),
-          #   style = "font-size: 0.9em; color: #666; margin-top: -10px;"
-          # ),
           p(strong("Status:"), status),
           p(strong("Sponsor:"), org),
           p(strong("Start Date:"), start_date),
@@ -167,21 +136,7 @@ server <- function(input, output) {
     }
   })
   
-  
-  # Observe click on summarize button
-  # observeEvent(input$summarize_classic, {
-  #   req(trial_description())
-  #   
-  #   summary <- summarize_text(trial_description())
-  #   
-  #   output$summary_ui <- renderUI({
-  #     tagList(
-  #       h4("Trial Summary (Generated)"),
-  #       p(summary)
-  #     )
-  #   })
-  # })
-  
+  # Export the retrieved study as raw JSON.
   output$download_json <- downloadHandler(
     filename = function() {
       # Use the retrieved study identifier rather than current input.

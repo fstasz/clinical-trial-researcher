@@ -20,7 +20,7 @@ ui <- fluidPage(
     sidebarPanel(
       h4("NCT Lookup"),
       textInput("nct_id", "Enter NCT ID:", value = "NCT04381936"),
-      actionButton("fetch", "🔍 Fetch Trial"),
+      actionButton("fetch", "🔍 Fetch Trial")
     ),
     
     mainPanel(
