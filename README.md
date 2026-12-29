@@ -20,7 +20,9 @@ CTR is an interactive research application for exploring clinical trials and rel
 [Clinical Trial Researcher (CTR)](https://frankstaszak-ctr-research.share.connect.posit.cloud/)
 
 ## Version
-**1.0.0** — Initial functional baseline.
+**1.0.1** — Maintenance release addressing input validation,
+multi-phase study rendering, JSON export filename consistency,
+and removal of unused code and dependencies.
 
 ## License
 Copyright © 2025–2026 Frank Staszak.
