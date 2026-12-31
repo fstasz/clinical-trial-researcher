@@ -9,6 +9,7 @@ CTR is an interactive research application for exploring clinical trials and rel
 - Related scientific publications from PubMed
 - Direct links to original research sources
 - Full clinical trial data export in JSON format
+- Original clinical study summaries from ClinicalTrials.gov
 
 ## Components
 - R
@@ -20,9 +21,9 @@ CTR is an interactive research application for exploring clinical trials and rel
 [Clinical Trial Researcher (CTR)](https://frankstaszak-ctr-research.share.connect.posit.cloud/)
 
 ## Version
-**1.0.1** — Maintenance release addressing input validation,
-multi-phase study rendering, JSON export filename consistency,
-and removal of unused code and dependencies.
+**1.1.0** — Enhanced clinical study summaries, improved metadata
+accuracy and presentation, and enhanced NCT lookup interface
+and user guidance.
 
 ## License
 Copyright © 2025–2026 Frank Staszak.
