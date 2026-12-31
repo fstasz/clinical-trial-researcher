@@ -49,10 +49,11 @@ server <- function(input, output) {
       study_nct_id(data$protocolSection$identificationModule$nctId)
       
       # Parse core fields
+      brief_summary <- data$protocolSection$descriptionModule$briefSummary
       title <- data$protocolSection$identificationModule$briefTitle
       official_title <- data$protocolSection$identificationModule$officialTitle
       status <- data$protocolSection$statusModule$overallStatus
-      org <- data$protocolSection$identificationModule$organization$fullName
+      sponsor <- data$protocolSection$sponsorCollaboratorsModule$leadSponsor$name
       # Normalize trial phases into a single display string.
       phase <- paste(data$protocolSection$designModule$phases, collapse = " / ")
       start_date <- data$protocolSection$statusModule$startDateStruct$date
@@ -80,18 +81,23 @@ server <- function(input, output) {
       output$trial_ui <- renderUI({
         tagList(
           h4("Trial Summary"),
-          p(strong("Status:"), status),
-          p(strong("Sponsor:"), org),
+
+          if (!is.null(brief_summary)) p(brief_summary),
+
+          if (!is.null(official_title)) p(strong("Official Title:"), official_title),
+
           p(strong("Start Date:"), start_date),
+          p(strong("Status:"), status),
+          p(strong("Sponsor:"), sponsor),
           p(strong("Condition(s):"), condition),
           p(strong("Trial Phase:"), phase),
-          tags$details(
-            tags$summary("More Info"),
-            p("NCT ID: ", nct_id),
-            if (!is.null(official_title)) p(strong("Official Title:"), official_title),
-            p("Visit on ClinicalTrials.gov: ",
-              tags$a(href = paste0("https://clinicaltrials.gov/study/", nct_id),
-                     target = "_blank", "View Full Record"))
+
+          p("Visit on ClinicalTrials.gov: ",
+            tags$a(
+              href = paste0("https://clinicaltrials.gov/study/", nct_id),
+              target = "_blank",
+              "View Full Record"
+            )
           ),
           tags$details(
             tags$summary("View Related Publications from PubMed"),
